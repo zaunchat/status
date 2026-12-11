@@ -13,8 +13,15 @@ export type CheckSpec =
   /** GET a page; expect 2xx HTML containing `contains`; then GET the first `/assets/*.js` it
    * names, so a deploy that lost its assets counts as down. */
   | { kind: "page"; url: string; contains?: string; followAsset?: boolean }
-  /** GET JSON; expect 2xx and, when given, these top-level fields to equal these values. */
-  | { kind: "json"; url: string; expect?: Record<string, string | number | boolean> }
+  /** GET JSON; expect 2xx and, when given, these top-level fields to equal these values.
+   * `degradedIf`: a field value that means "answers, but can't serve right now". */
+  | {
+      kind: "json";
+      url: string;
+      expect?: Record<string, string | number | boolean>;
+      headers?: Record<string, string>;
+      degradedIf?: { field: string; equals: string | number | boolean; detail: string };
+    }
   /** A signed bot registry: the catalog parses, names this registry, has not expired; the
    * `.sig` beside it is base64url of the composite signature's exact size. */
   | { kind: "catalog"; url: string; registryId: string }

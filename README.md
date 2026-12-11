@@ -27,7 +27,7 @@ served from this Worker.
 | `official-registry` | Official bots registry | `catalog.json` parses, names registry `r0HZNlUR…`, has a serial and has not expired (degraded within 5 days of `expires`); `catalog.json.sig` is base64url of exactly 3,374 bytes |
 | `community-registry` | Community bots registry | Same, for `iGJKDGbK…` |
 | `docs` | Documentation | `GET https://zaunchat.github.io/docs/` is a page |
-| `docs-ask` | Docs Ask | **Slot, not monitored yet.** Set its URL in `src/services.ts` when the API exists |
+| `docs-ask` | Docs Ask | `GET zaun-docs-ask.citizen6775.workers.dev/health` with the docs' `Origin` answers `{"ok":true}`; `"busy":true` (the day's answer budget spent) is degraded. Move the URL when it gets its own domain |
 
 Answers slower than a service's `slowMs` (3 s for the app, 5 s for GitHub Pages) count as
 degraded. A failing check is retried once after 3 s; the better answer counts.
@@ -83,11 +83,13 @@ and the feed with "Detected automatically".
 1. Add an entry to `SERVICES` in [`src/services.ts`](src/services.ts): a stable `id` (history is
    stored under it; never rename one), `name`, `group`, `description`, and a `check`:
    - `{ kind: "page", url, contains?, followAsset? }`: a 2xx HTML page
-   - `{ kind: "json", url, expect? }`: 2xx JSON, optionally with fields equal to values
+   - `{ kind: "json", url, expect?, headers?, degradedIf? }`: 2xx JSON, optionally with fields
+     equal to values; `degradedIf: { field, equals, detail }` marks "answers but can't serve"
    - `{ kind: "catalog", url, registryId }`: a signed bot registry
    - `{ kind: "websocket", url }`: a WebSocket handshake (`https://` URL)
    - `{ kind: "heartbeat" }`: the community host (one only)
-2. Optional: `slowMs` (degraded above it), `core: true` (down = major outage), `alert: false`.
+2. Optional: `slowMs` (degraded above it), `core: true` (down = major outage), `alert: false`,
+   `disabled: true` with `check: null` (listed as "Not monitored yet", for a service still to come).
 3. A new kind of check goes in [`src/checks.ts`](src/checks.ts) with tests in
    `test/checks.test.ts`. Details must stay generic ("HTTP 502", "No answer within 10 s"):
    they are public.

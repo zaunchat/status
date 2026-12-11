@@ -91,14 +91,20 @@ export const SERVICES: Service[] = [
     slowMs: 5000,
   },
   {
-    // Slot for the docs' "Ask" API. When it is live, set its health URL and remove `disabled`,
-    // for example: check: { kind: "json", url: "https://…/health" }.
+    // The docs' "Ask" API (zaun-docs-ask Worker). Its /health answers only to the docs' origin,
+    // and says `busy` when the day's answer budget is spent.
     id: "docs-ask",
     name: "Docs Ask",
     group: "Docs",
     description: "Questions answered from the docs",
-    check: null,
-    disabled: true,
+    check: {
+      kind: "json",
+      url: "https://zaun-docs-ask.citizen6775.workers.dev/health",
+      headers: { origin: "https://zaunchat.github.io" },
+      expect: { ok: true },
+      degradedIf: { field: "busy", equals: true, detail: "Busy: today's answer budget is used up" },
+    },
+    slowMs: 3000,
   },
 ];
 

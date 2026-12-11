@@ -86,7 +86,6 @@ describe("view and page", () => {
     const html = renderPage(v);
     expect(html).toContain("All systems operational");
     expect(html).toContain('<meta name="color-scheme" content="light dark">');
-    expect(html).toContain("Not monitored yet"); // the Docs Ask slot
     expect(html.match(/class="b /g)).toHaveLength(90 * SERVICES.filter((s) => !s.disabled).length);
   });
 
@@ -115,7 +114,7 @@ describe("view and page", () => {
     const v = view(all);
     const s = statusJson(v);
     expect(s.overall).toBe("operational");
-    expect(s.services.find((x) => x.id === "docs-ask")).toMatchObject({ monitored: false, status: null });
+    expect(s.services.find((x) => x.id === "docs-ask")).toMatchObject({ monitored: true, status: "up" });
     expect(s.incidents).toHaveLength(1);
     const h = historyJson(v, "web-app");
     expect(h.services).toHaveLength(1);

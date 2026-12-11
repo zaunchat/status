@@ -109,7 +109,7 @@ async function page(spec: Extract<CheckSpec, { kind: "page" }>, deps: CheckDeps,
 
 async function json(spec: Extract<CheckSpec, { kind: "json" }>, deps: CheckDeps, timeoutMs: number): Promise<Found> {
   const t0 = deps.now();
-  const r = await get(deps, spec.url, timeoutMs, { headers: { accept: "application/json" } });
+  const r = await get(deps, spec.url, timeoutMs, { headers: { accept: "application/json", ...spec.headers } });
   expectOk(r);
   const latencyMs = Math.round(deps.now() - t0);
   let body: unknown;
@@ -123,6 +123,10 @@ async function json(spec: Extract<CheckSpec, { kind: "json" }>, deps: CheckDeps,
     for (const [k, v] of Object.entries(spec.expect)) {
       if (!o || typeof o !== "object" || o[k] !== v) fail("Unexpected answer");
     }
+  }
+  const d = spec.degradedIf;
+  if (d && body && typeof body === "object" && (body as Record<string, unknown>)[d.field] === d.equals) {
+    return { status: "degraded", detail: d.detail, latencyMs };
   }
   return { status: "up", detail: "", latencyMs };
 }

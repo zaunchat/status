@@ -82,6 +82,20 @@ describe("json", () => {
     const r = await runCheck(gif, deps({ "https://app/gif/health": () => html("<!doctype html>") }));
     expect(r).toMatchObject({ status: "down", detail: "Unexpected answer (not JSON)" });
   });
+  it("sends headers and reads a degraded flag", async () => {
+    const ask = svc({ kind: "json", url: "https://ask/health", headers: { origin: "https://docs" }, expect: { ok: true }, degradedIf: { field: "busy", equals: true, detail: "Busy" } });
+    let origin: string | undefined;
+    const d = (busy: boolean) =>
+      deps({ "https://ask/health": () => Response.json({ ok: true, busy }) }, {
+        fetch: async (_u, init) => {
+          origin = (init?.headers as Record<string, string>).origin;
+          return Response.json({ ok: true, busy });
+        },
+      });
+    expect((await runCheck(ask, d(false))).status).toBe("up");
+    expect(origin).toBe("https://docs");
+    expect(await runCheck(ask, d(true))).toMatchObject({ status: "degraded", detail: "Busy" });
+  });
   it("is down when a field differs", async () => {
     const r = await runCheck(gif, deps({ "https://app/gif/health": () => Response.json({ service: "other" }) }));
     expect(r.status).toBe("down");
