@@ -36,7 +36,8 @@ jobs:
           cache: npm
       - name: Skip without a Cloudflare token
         if: env.CLOUDFLARE_API_TOKEN == ''
-        run: echo "::warning::No CLOUDFLARE_API_TOKEN secret: not deployed. See README, Deploy."
+        run: |
+          echo "::warning::No CLOUDFLARE_API_TOKEN secret, so nothing was deployed. See the README (Deploy)."
       - if: env.CLOUDFLARE_API_TOKEN != ''
         run: npm ci && npm run notes
       - name: Apply D1 migrations
