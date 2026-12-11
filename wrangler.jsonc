@@ -1,0 +1,22 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zaun-status",
+  "account_id": "08d5d1a99ebeef89f5623b9b3217a909",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  // Fetches to other Workers of this account (app.zaun.chat, the tunnel) go out through the
+  // public internet like any reader's, not straight to the other Worker.
+  "compatibility_flags": ["global_fetch_strictly_public"],
+  "workers_dev": true,
+  "preview_urls": false,
+  "routes": [{ "pattern": "status.zaun.chat", "custom_domain": true }],
+  "assets": { "directory": "./public", "binding": "ASSETS" },
+  "triggers": { "crons": ["* * * * *"] },
+  "d1_databases": [
+    { "binding": "DB", "database_name": "zaun-status", "database_id": "9c851ddb-5073-474d-8470-697e8469ad4e", "migrations_dir": "migrations" }
+  ],
+  // The community host's public status, from the zaun-vps-ops Worker (no hostnames, no errors).
+  "services": [{ "binding": "VPS_OPS", "service": "zaun-vps-ops" }],
+  "observability": { "enabled": true }
+  // secrets: NTFY_TOPIC (wrangler secret put NTFY_TOPIC)
+}
